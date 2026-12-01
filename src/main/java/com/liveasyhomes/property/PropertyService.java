@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PropertyService {
 
   static final List<String> DEFAULT_HIGHLIGHTS = List.of(
-      "Listed on LiveEasy Homes",
+      "Listed on LivEasy Homes",
       "Professionally managed experience",
       "Book a free visit anytime"
   );

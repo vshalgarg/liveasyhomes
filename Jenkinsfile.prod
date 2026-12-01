@@ -69,9 +69,9 @@ pipeline {
 	stage('Deploy on E2E') {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: 'e2e-ssh', keyFileVariable: 'SSH_KEY'),
-        			 file(credentialsId: 'LIVEEASYHOMES_FIREBASE_CREDENTIAL_PATH', variable: 'FIREBASE_CRED_FILE')]) {
+        			 file(credentialsId: 'LIVEASYHOMES_FIREBASE_CREDENTIAL_PATH', variable: 'FIREBASE_CRED_FILE')]) {
                     sh """
-                    	cp "$FIREBASE_CRED_FILE" liveeasyhomes_firebase.json
+                    	cp "$FIREBASE_CRED_FILE" liveasyhomes_firebase.json
                         ssh -i \$SSH_KEY -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST << 'EOF'
                         cd $REMOTE_PATH
                         docker load -i ${IMAGE_NAME}.tar
@@ -82,7 +82,7 @@ pipeline {
                         docker run -d --name ${IMAGE_NAME} \\
                             --network backend-net \\
                             -e SPRING_PROFILES_ACTIVE=prod \\
-                            -e FIREBASE_CREDENTIAL_PATH=/app/liveeasyhomes_firebase.json \\
+                            -e FIREBASE_CREDENTIAL_PATH=/app/liveasyhomes_firebase.json \\
                             --restart unless-stopped \\
                             ${IMAGE_NAME}:latest
 			rm -f firebase.json
