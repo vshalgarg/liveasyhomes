@@ -1,4 +1,6 @@
 import { ApiError } from "./client";
+export const SERVER_API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 async function parseJson(res) {
   const text = await res.text();
@@ -11,7 +13,8 @@ async function parseJson(res) {
 }
 
 async function postAuth(path, body) {
-  const res = await fetch(path, {
+  console.log("login from here ", SERVER_API_BASE_URL)
+  const res = await fetch(SERVER_API_BASE_URL + path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
