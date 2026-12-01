@@ -6,6 +6,7 @@ pipeline {
         REMOTE_PATH   = "${E2E_REMOTE_PATH_BASE}/${APP_NAME}"
         SSH_USER      = "${E2E_SSH_USER}"
         SSH_HOST      = "${E2E_SSH_HOST}"
+		RESEND_KEY =     credentials('LIVEASYHOMES_RESEND_SECRET_KEY')
     }
 
     stages {
@@ -83,6 +84,7 @@ pipeline {
                             --network backend-net \\
                             -e SPRING_PROFILES_ACTIVE=prod \\
                             -e FIREBASE_CREDENTIAL_PATH=/app/liveasyhomes_firebase.json \\
+                            -e RESEND_KEY=${RESEND_KEY}
                             --restart unless-stopped \\
                             ${IMAGE_NAME}:latest
 			rm -f firebase.json
