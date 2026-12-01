@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+npm-debug.log*
+
+# Local env overrides .env.production inside next build.
+# Keep .env.production in the image so NEXT_PUBLIC_* is inlined from it.
+.env.local
+.env.development
+.env.*.local
