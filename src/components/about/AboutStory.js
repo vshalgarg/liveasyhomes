@@ -22,6 +22,7 @@ export default function AboutStory() {
                   src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=80"
                   alt="Bright, modern apartment interior with warm wooden tones"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />

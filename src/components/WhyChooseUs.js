@@ -46,6 +46,7 @@ export default function WhyChooseUS() {
                 src="https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=900&q=80"
                 alt="Modern apartment dining room"
                 fill
+                unoptimized
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />

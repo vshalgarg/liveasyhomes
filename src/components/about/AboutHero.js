@@ -78,6 +78,7 @@ export default function AboutHero() {
                 alt="Sunlit modern living room with cozy seating"
                 fill
                 priority
+                unoptimized
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />

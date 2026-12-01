@@ -58,6 +58,7 @@ export default function HowWeWork() {
                   src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1100&q=80"
                   alt="Tenant receiving keys to a new managed rental home"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"
                 />

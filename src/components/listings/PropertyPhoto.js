@@ -3,14 +3,20 @@
 import { useState } from "react";
 import Image from "next/image";
 
-/** Skip Next image optimizer for API / R2 / local uploads (avoids noisy 404/500 proxy errors). */
+/** Skip Next image optimizer when the proxy often 400s (Unsplash/R2/uploads). */
 function needsUnoptimized(src) {
   if (typeof src !== "string") return true;
   if (src.startsWith("data:") || src.startsWith("blob:")) return true;
   if (src.includes("localhost:8080") || src.includes("127.0.0.1:8080")) {
     return true;
   }
-  if (src.includes(".r2.dev") || src.includes("e2enetworks.net") || src.includes("/uploads/")) {
+  // Unsplash is already a CDN; /_next/image frequently 400s on production hosts.
+  if (src.includes("images.unsplash.com")) return true;
+  if (
+    src.includes(".r2.dev") ||
+    src.includes("e2enetworks.net") ||
+    src.includes("/uploads/")
+  ) {
     return true;
   }
   return false;

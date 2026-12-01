@@ -32,22 +32,28 @@ const nextConfig = {
     ];
   },
   images: {
+    // Omit `search` so query strings (Unsplash ?auto=&w=&q=) are allowed.
+    // Explicit pathname avoids 400 "url parameter is not allowed" on some hosts.
     remotePatterns: [
       {
         protocol: "https",
         hostname: "images.unsplash.com",
+        pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "pub-af6312aedda949fabea67f9f24257c31.r2.dev",
+        pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "objectstore.e2enetworks.net",
+        pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "in-south1-objectstore.e2enetworks.net",
+        pathname: "/**",
       },
       {
         protocol: "http",
