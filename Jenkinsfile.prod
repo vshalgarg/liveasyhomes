@@ -84,7 +84,7 @@ pipeline {
                             --network backend-net \\
                             -e SPRING_PROFILES_ACTIVE=prod \\
                             -e FIREBASE_CREDENTIAL_PATH=/app/liveasyhomes_firebase.json \\
-                            -e RESEND_KEY=${RESEND_KEY}
+                            -e RESEND_KEY=${RESEND_KEY}\\
                             --restart unless-stopped \\
                             ${IMAGE_NAME}:latest
 			rm -f firebase.json
