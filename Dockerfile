@@ -1,16 +1,32 @@
-# ---------- Stage 1: Build Vite project ----------
+# Stage 1: Build Next.js application
 FROM node:22-alpine AS build
+
 WORKDIR /app
+
 COPY package*.json ./
 RUN npm ci
+
 COPY . .
+
 ARG BUILD_MODE=production
-RUN npm run build -- --mode=$BUILD_MODE
+ENV BUILD_MODE=${BUILD_MODE}
 
-# Stage 2: Serve with Nginx
-FROM nginx:alpine
-COPY --from=build /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN npm run build
 
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+
+# Stage 2: Run Next.js
+FROM node:22-alpine AS production
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY --from=build /app/package*.json ./
+RUN npm ci --omit=dev
+
+COPY --from=build /app/.next ./.next
+COPY --from=build /app/public ./public
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]
