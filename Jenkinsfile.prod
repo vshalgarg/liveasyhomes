@@ -5,7 +5,7 @@ pipeline {
     APP_NAME = 'liveasyhomes-app-ui-prod'
     IMAGE_NAME = 'liveasyhomes-app-ui-prod'
     TAG = 'latest'
-    PORT = '8088'
+    PORT = '8097'
     REMOTE_PATH = "${E2E_REMOTE_PATH_BASE}/${APP_NAME}"
     SSH_USER = "${E2E_SSH_USER}"
     SSH_HOST = "${E2E_SSH_HOST}"
