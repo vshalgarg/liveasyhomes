@@ -2,6 +2,7 @@ export const SERVER_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 export async function serverApiFetch(path, { method = "GET", body, headers = {} } = {}) {
+  console.log('server base url: {}', SERVER_API_BASE_URL)
   const res = await fetch(`${SERVER_API_BASE_URL}${path}`, {
     method,
     headers: {
