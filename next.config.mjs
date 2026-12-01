@@ -42,6 +42,14 @@ const nextConfig = {
         hostname: "pub-af6312aedda949fabea67f9f24257c31.r2.dev",
       },
       {
+        protocol: "https",
+        hostname: "objectstore.e2enetworks.net",
+      },
+      {
+        protocol: "https",
+        hostname: "in-south1-objectstore.e2enetworks.net",
+      },
+      {
         protocol: "http",
         hostname: "localhost",
         port: "8080",

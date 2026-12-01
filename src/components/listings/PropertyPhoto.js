@@ -10,7 +10,9 @@ function needsUnoptimized(src) {
   if (src.includes("localhost:8080") || src.includes("127.0.0.1:8080")) {
     return true;
   }
-  if (src.includes(".r2.dev") || src.includes("/uploads/")) return true;
+  if (src.includes(".r2.dev") || src.includes("e2enetworks.net") || src.includes("/uploads/")) {
+    return true;
+  }
   return false;
 }
 
