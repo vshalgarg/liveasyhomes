@@ -39,8 +39,10 @@ export async function setAuthCookies({ token, user, expiresIn }) {
 
 export async function clearAuthCookies() {
   const jar = await cookies();
-  jar.delete(AUTH_TOKEN_COOKIE);
-  jar.delete(AUTH_USER_COOKIE);
+  // Prefer set(maxAge:0) over delete() — more reliable behind Cloudflare / Next 15
+  const expired = authCookieOptions(0);
+  jar.set(AUTH_TOKEN_COOKIE, "", expired);
+  jar.set(AUTH_USER_COOKIE, "", expired);
 }
 
 export async function readAuthCookies() {
