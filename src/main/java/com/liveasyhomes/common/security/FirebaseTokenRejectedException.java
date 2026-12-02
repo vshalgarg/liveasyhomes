@@ -5,6 +5,7 @@ public class FirebaseTokenRejectedException extends RuntimeException {
 
   public enum Kind {
     EXPIRED,
+    REVOKED,
     INVALID,
     UNAVAILABLE
   }

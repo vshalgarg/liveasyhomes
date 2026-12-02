@@ -23,6 +23,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private final JwtService jwtService;
   private final UserAccountRepository users;
 
+  /**
+   * Visit booking authenticates with a Firebase ID token, not the application JWT.
+   * Parsing that bearer here would check it against {@code JWT_SECRET}.
+   */
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) {
+    if (!"POST".equalsIgnoreCase(request.getMethod())) {
+      return false;
+    }
+    String path = request.getRequestURI();
+    String context = request.getContextPath();
+    if (context != null && !context.isEmpty() && path.startsWith(context)) {
+      path = path.substring(context.length());
+    }
+    return "/api/visits/request".equals(path) || "/api/visit-requests".equals(path);
+  }
+
   @Override
   protected void doFilterInternal(
       HttpServletRequest request,

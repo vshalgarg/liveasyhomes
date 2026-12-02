@@ -35,6 +35,7 @@ public class FirebaseIdTokenVerifier implements FirebaseTokenVerifier {
   private static ApiException map(FirebaseTokenRejectedException ex) {
     return switch (ex.kind()) {
       case EXPIRED -> new ApiException(401, "Authentication token has expired.");
+      case REVOKED -> new ApiException(401, "Authentication token is no longer valid.");
       case UNAVAILABLE -> new ApiException(503, "Phone verification is not configured.");
       case INVALID -> new ApiException(401, "Authentication token is invalid.");
     };

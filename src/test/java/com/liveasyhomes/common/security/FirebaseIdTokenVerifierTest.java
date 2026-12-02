@@ -56,6 +56,17 @@ class FirebaseIdTokenVerifierTest {
   }
 
   @Test
+  void rejectsARevokedTokenWithoutCallingItExpired() {
+    when(tokens.verify("revoked-token"))
+        .thenThrow(new FirebaseTokenRejectedException(FirebaseTokenRejectedException.Kind.REVOKED));
+
+    ApiException error = assertThrows(ApiException.class, () -> verifier.verifyAuthorization("Bearer revoked-token"));
+
+    assertEquals(401, error.getStatus());
+    assertEquals("Authentication token is no longer valid.", error.getMessage());
+  }
+
+  @Test
   void rejectsAMissingAuthorizationHeader() {
     ApiException error = assertThrows(ApiException.class, () -> verifier.verifyAuthorization(null));
 

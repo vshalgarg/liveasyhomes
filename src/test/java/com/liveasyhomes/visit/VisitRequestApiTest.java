@@ -7,6 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
+import com.liveasyhomes.auth.Role;
+import com.liveasyhomes.auth.UserAccountRepository;
 import com.liveasyhomes.common.error.ApiException;
 import com.liveasyhomes.common.security.FirebaseTokenVerifier;
 import com.liveasyhomes.common.security.RateLimitFilter;
@@ -24,6 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -45,6 +49,9 @@ class VisitRequestApiTest {
   @Autowired
   private RateLimitFilter rateLimit;
 
+  @Autowired
+  private UserAccountRepository users;
+
   @BeforeEach
   void rejectUnknownTokens() {
     rateLimit.resetForTests();
@@ -58,6 +65,19 @@ class VisitRequestApiTest {
             .content(json("Ada Lovelace", "ada@example.com", "+919876543210", "secto-16", true)))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.error").value("Authentication required."));
+  }
+
+  @Test
+  void expiredFirebaseTokenIsRejected() throws Exception {
+    doThrow(new ApiException(401, "Authentication token has expired."))
+        .when(tokens).verifyAuthorization("Bearer expired");
+
+    mvc.perform(post("/api/visits/request")
+            .header("Authorization", "Bearer expired")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json("Ada Lovelace", "ada@example.com", "+919876543210", "secto-16", false)))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.error").value("Authentication token has expired."));
   }
 
   @Test
@@ -150,6 +170,42 @@ class VisitRequestApiTest {
         .andExpect(jsonPath("$.message").value("Visit request submitted successfully"))
         .andExpect(jsonPath("$.data.requestId").isNotEmpty())
         .andExpect(jsonPath("$.data.status").value("REQUESTED"));
+  }
+
+  @Test
+  void applicationAdminJwtStillAuthorizesAdminRoutes() throws Exception {
+    String email = "admin-visit-" + java.util.UUID.randomUUID() + "@example.com";
+    MvcResult registered = mvc.perform(post("/api/auth/register")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"name":"Admin","email":"%s","password":"password123","role":"TENANT"}
+                """.formatted(email)))
+        .andExpect(status().isCreated())
+        .andReturn();
+    users.findByEmail(email).ifPresent(user -> {
+      user.setRole(Role.ADMIN);
+      users.saveAndFlush(user);
+    });
+    String token = JsonPath.read(registered.getResponse().getContentAsString(), "$.token");
+
+    mvc.perform(post("/api/properties")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{}"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.error").value("Authentication required."));
+
+    mvc.perform(post("/api/properties")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{}"))
+        .andExpect(status().isBadRequest());
+
+    mvc.perform(post("/api/visits/request")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json("Ada Lovelace", "ada@example.com", "+919876543210", "secto-16", false)))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.error").value("Authentication token is invalid."));
   }
 
   private void allow(String phone) {
