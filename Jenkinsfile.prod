@@ -31,19 +31,16 @@ pipeline {
                 set -e  # Stop on any error
 
                 # Create absolute path for firebase.json
-                WORK_DIR="$(pwd)"
-                TARGET_JSON="$WORK_DIR/liveasyhomes_firebase.json"
+                TEMP_DIR=$(mktemp -d)
+                trap 'rm -rf "$TEMP_DIR"' EXIT
 
-                echo "Copying Firebase credentials to: $TARGET_JSON"
-                cp "$FIREBASE_CRED_FILE" "$TARGET_JSON"
-                ls -l "$TARGET_JSON"
+                cp "$FIREBASE_CRED_FILE" "$TEMP_DIR/liveasyhomes_firebase.json"
 
                 echo "Building Docker image: ${IMAGE_NAME}:latest"
-                docker build -t ${IMAGE_NAME}:latest .
 
-                echo "Cleaning up Firebase credentials..."
-                rm -f "$TARGET_JSON"
-
+                docker build \
+                  --build-arg FIREBASE_FILE="$TEMP_DIR/liveasyhomes_firebase.json" \
+                  -t ${IMAGE_NAME}:latest .
                 echo "✅ Docker build complete!"
                '''
 		}
