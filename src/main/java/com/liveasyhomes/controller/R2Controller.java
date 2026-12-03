@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/r2")
+@RequestMapping("/liveasyhomes/api/r2")
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.storage.type", havingValue = "r2")
 public class R2Controller {

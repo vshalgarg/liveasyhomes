@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/visits/request", "/api/visit-requests"})
+@RequestMapping({"/liveasyhomes/api/visits/request", "/liveasyhomes/api/visit-requests"})
 @RequiredArgsConstructor
 public class VisitRequestController {
 
