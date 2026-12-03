@@ -33,7 +33,7 @@ pipeline {
                 # Create absolute path for firebase.json
                 WORK_DIR="$(pwd)"
                 TARGET_JSON="$WORK_DIR/liveasyhomes_firebase.json"
-
+				rm -rf "$TARGET_JSON"
                 echo "Copying Firebase credentials to: $TARGET_JSON"
                 cp "$FIREBASE_CRED_FILE" "$TARGET_JSON"
                 ls -l "$TARGET_JSON"
