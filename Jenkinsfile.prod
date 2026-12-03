@@ -38,9 +38,10 @@ pipeline {
 
                 echo "Building Docker image: ${IMAGE_NAME}:latest"
 
-                docker build \
-                  --build-arg FIREBASE_FILE="$TEMP_DIR/liveasyhomes_firebase.json" \
-                  -t ${IMAGE_NAME}:latest .
+                 docker build \
+                    -t ${IMAGE_NAME}:latest \
+                    -f "$WORKSPACE/Dockerfile" \
+                    "$TEMP_DIR"
                 echo "✅ Docker build complete!"
                '''
 		}
@@ -69,7 +70,6 @@ pipeline {
                 withCredentials([sshUserPrivateKey(credentialsId: 'e2e-ssh', keyFileVariable: 'SSH_KEY'),
         			 file(credentialsId: 'LIVEASYHOMES_FIREBASE_CREDENTIAL_PATH', variable: 'FIREBASE_CRED_FILE')]) {
                     sh """
-                    	cp "$FIREBASE_CRED_FILE" liveasyhomes_firebase.json
                         ssh -i \$SSH_KEY -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST << 'EOF'
                         cd $REMOTE_PATH
                         docker load -i ${IMAGE_NAME}.tar
@@ -84,7 +84,6 @@ pipeline {
                             -e RESEND_KEY=${RESEND_KEY}\\
                             --restart unless-stopped \\
                             ${IMAGE_NAME}:latest
-			rm -f firebase.json
                         exit 0
 		EOF
                     """
