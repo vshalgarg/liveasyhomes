@@ -55,6 +55,22 @@ const nextConfig = {
         hostname: "in-south1-objectstore.e2enetworks.net",
         pathname: "/**",
       },
+      // Property photos currently returned as AWS S3 URLs from the API
+      {
+        protocol: "https",
+        hostname: "liveasy-homes-prod.s3.ap-south-1.amazonaws.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.s3.ap-south-1.amazonaws.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.s3.amazonaws.com",
+        pathname: "/**",
+      },
       {
         protocol: "http",
         hostname: "localhost",

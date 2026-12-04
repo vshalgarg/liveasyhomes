@@ -103,7 +103,7 @@ export async function sendFirebasePhoneOtp(e164Phone) {
   }
 }
 
-/** Confirm OTP and return { user, idToken }. */
+/** Confirm OTP only. Returns { user }. Fetch the ID token separately before API calls. */
 export async function confirmFirebasePhoneOtp(confirmationResult, otpCode) {
   if (!confirmationResult) {
     throw new Error("OTP session expired. Please request a new code.");
@@ -111,10 +111,29 @@ export async function confirmFirebasePhoneOtp(confirmationResult, otpCode) {
 
   try {
     const credential = await confirmationResult.confirm(String(otpCode).trim());
-    const user = credential.user;
-    const idToken = await user.getIdToken(/* forceRefresh */ true);
-    return { user, idToken };
+    return { user: credential.user };
   } catch (error) {
+    throw new Error(mapFirebaseAuthError(error));
+  }
+}
+
+/**
+ * Force-refresh a Firebase ID token for backend Authorization: Bearer …
+ * Never returns refresh tokens or unrelated access tokens.
+ */
+export async function getFreshFirebaseIdToken(user) {
+  if (!user || typeof user.getIdToken !== "function") {
+    throw new Error("Phone verification session is missing. Please request a new OTP.");
+  }
+
+  try {
+    const idToken = await user.getIdToken(/* forceRefresh */ true);
+    if (!idToken || String(idToken).split(".").length !== 3) {
+      throw new Error("Could not obtain a valid Firebase ID token. Please try again.");
+    }
+    return String(idToken);
+  } catch (error) {
+    if (error?.message && !error?.code) throw error;
     throw new Error(mapFirebaseAuthError(error));
   }
 }

@@ -8,6 +8,7 @@ import { isFirebaseConfigured } from "@/lib/firebase";
 import {
   clearRecaptchaVerifier,
   confirmFirebasePhoneOtp,
+  getFreshFirebaseIdToken,
   sendFirebasePhoneOtp,
 } from "@/lib/firebasePhoneAuth";
 import {
@@ -221,32 +222,56 @@ export default function VisitBookingModal({ property, isOpen, onClose }) {
     submittingRef.current = true;
     setLoading(true);
     try {
-      // Firebase Phone Auth only — no /api/visits/otp/send or /verify
-      const { idToken } = await confirmFirebasePhoneOtp(
-        confirmationRef.current,
-        otpCode
-      );
+      // 1) Confirm OTP with Firebase only (no app login / proxy).
+      let user;
+      try {
+        ({ user } = await confirmFirebasePhoneOtp(
+          confirmationRef.current,
+          otpCode
+        ));
+      } catch (otpErr) {
+        setError(
+          otpErr?.message || "OTP verification failed. Please try again."
+        );
+        return;
+      }
 
-      // Same E.164 that received the SMS; property.id is the public listing slug
-      await submitVisitRequest(
-        {
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          phone: e164Phone,
-          propertyId: property.id,
-        },
-        idToken
-      );
+      // 2) Force-refresh Firebase ID token immediately before the API call.
+      let idToken;
+      try {
+        idToken = await getFreshFirebaseIdToken(user);
+      } catch (tokenErr) {
+        setError(
+          tokenErr?.message ||
+            "Could not refresh phone verification. Please request a new OTP."
+        );
+        return;
+      }
+
+      // 3) Submit visit with Authorization: Bearer <Firebase ID token> only.
+      try {
+        await submitVisitRequest(
+          {
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            phone: e164Phone,
+            propertyId: property.id,
+          },
+          idToken
+        );
+      } catch (submitErr) {
+        setError(
+          submitErr instanceof ApiError
+            ? submitErr.message
+            : submitErr?.message ||
+                "Could not submit the visit request. Please try again."
+        );
+        return;
+      }
 
       clearRecaptchaVerifier();
       confirmationRef.current = null;
       setStep(STEPS.SUCCESS);
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : err?.message || "Verification failed. Please try again."
-      );
     } finally {
       setLoading(false);
       submittingRef.current = false;
