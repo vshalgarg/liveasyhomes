@@ -130,6 +130,8 @@ public class FirebaseAdminAuthProvider implements FirebaseIdTokenChecker {
   private FirebaseApp initialize() {
     String projectId = properties.getFirebase().getProjectId();
     if (projectId == null || projectId.isBlank()) {
+      log.error("Firebase initialization failed: FIREBASE_PROJECT_ID is missing");
+
       throw new FirebaseTokenRejectedException(FirebaseTokenRejectedException.Kind.UNAVAILABLE);
     }
     synchronized (FirebaseApp.class) {

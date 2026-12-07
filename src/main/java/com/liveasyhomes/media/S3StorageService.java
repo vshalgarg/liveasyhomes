@@ -25,6 +25,7 @@ public class S3StorageService implements StorageService {
   private final S3Client client;
   private final String bucket;
   private final String region;
+  private final String endpoint;
   private final String publicBaseUrl;
 
   public S3StorageService(AppProperties properties) {
@@ -39,7 +40,8 @@ public class S3StorageService implements StorageService {
 
     this.bucket = s3.getBucket();
     this.region = s3.getRegion() == null || s3.getRegion().isBlank() ? "us-east-1" : s3.getRegion();
-    this.publicBaseUrl = stripTrailingSlash(properties.getStorage().getPublicBaseUrl());
+    this.endpoint = s3.getEndpoint();
+    this.publicBaseUrl = properties.getStorage().getPublicBaseUrl();
 
     S3ClientBuilder builder = S3Client.builder()
         .httpClient(UrlConnectionHttpClient.create())
@@ -66,7 +68,7 @@ public class S3StorageService implements StorageService {
     } catch (RuntimeException ex) {
       throw new ApiException(500, "Could not store the photo.");
     }
-    return new StoredObject(key, publicUrl(key), contentType);
+    return new StoredObject(key, objectUrl(publicBaseUrl, endpoint, bucket, region, key), contentType);
   }
 
   @Override
@@ -86,11 +88,31 @@ public class S3StorageService implements StorageService {
     client.close();
   }
 
-  private String publicUrl(String key) {
-    if (publicBaseUrl != null && !publicBaseUrl.isBlank() && !publicBaseUrl.contains("localhost")) {
-      return publicBaseUrl + "/" + key;
+  /**
+   * Public link for an object key. A custom endpoint (E2E) is path-style
+   * {@code https://endpoint/bucket/key}. The Amazon virtual-host form is used only
+   * when no endpoint is configured. A localhost public base is ignored.
+   */
+  public static String objectUrl(String publicBaseUrl, String endpoint, String bucket, String region, String key) {
+    if (key == null || key.isBlank() || bucket == null || bucket.isBlank()) {
+      return "";
     }
-    return "https://" + bucket + ".s3." + region + ".amazonaws.com/" + key;
+    if (isAbsolutePublicBase(publicBaseUrl)) {
+      return stripTrailingSlash(publicBaseUrl) + "/" + key;
+    }
+    if (endpoint != null && !endpoint.isBlank()) {
+      return stripTrailingSlash(endpoint) + "/" + bucket + "/" + key;
+    }
+    String resolvedRegion = region == null || region.isBlank() ? "us-east-1" : region;
+    return "https://" + bucket + ".s3." + resolvedRegion + ".amazonaws.com/" + key;
+  }
+
+  private static boolean isAbsolutePublicBase(String value) {
+    if (value == null || value.isBlank()) {
+      return false;
+    }
+    String base = value.toLowerCase();
+    return !base.contains("localhost") && !base.contains("127.0.0.1");
   }
 
   private static String stripTrailingSlash(String value) {
