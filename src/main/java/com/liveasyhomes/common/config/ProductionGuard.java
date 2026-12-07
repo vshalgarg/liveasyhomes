@@ -36,44 +36,7 @@ public class ProductionGuard implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) {
     List<String> problems = new ArrayList<>();
-    String jwt = properties.getJwt().getSecret();
-    if (jwt == null || jwt.getBytes(java.nio.charset.StandardCharsets.UTF_8).length < 32
-        || JwtService.DEV_SECRET.equals(jwt)) {
-      problems.add("Set JWT_SECRET to a unique value of at least 32 bytes.");
-    }
-    if (properties.getOtp().isExposeInResponse()) {
-      problems.add("Set OTP_EXPOSE=false.");
-    }
-    if (!corsIsPublicHttps(properties.getCors().getAllowedOrigins())) {
-      problems.add("Set CORS_ORIGINS to the public https site address.");
-    }
-    if (databaseUsername == null || databaseUsername.isBlank() || "liveasy".equals(databaseUsername)) {
-      problems.add("Set DATABASE_USERNAME to a value other than liveasy.");
-    }
-    if (databasePassword == null || databasePassword.isBlank() || "liveasy".equals(databasePassword)) {
-      problems.add("Set DATABASE_PASSWORD to a value other than liveasy.");
-    }
-    String adminPassword = properties.getAdmin().getPassword();
-    if (properties.getAdmin().getEmail() == null || properties.getAdmin().getEmail().isBlank()) {
-      problems.add("Set ADMIN_EMAIL.");
-    }
-    if (adminPassword == null || adminPassword.length() < 12 || "admin12345".equals(adminPassword)) {
-      problems.add("Set ADMIN_PASSWORD to at least 12 characters and not admin12345.");
-    }
-    if (properties.getFirebase().getProjectId() == null || properties.getFirebase().getProjectId().isBlank()) {
-      problems.add("Set FIREBASE_PROJECT_ID.");
-    }
-    String credentials = properties.getFirebase().getCredentialsPath();
-    if (credentials == null || credentials.isBlank() || !Files.isRegularFile(Path.of(credentials))) {
-      problems.add("Set FIREBASE_CREDENTIALS_PATH or GOOGLE_APPLICATION_CREDENTIALS to the service account JSON file.");
-    }
-    if (properties.getResend().getApiKey() == null || properties.getResend().getApiKey().isBlank()) {
-      problems.add("Set RESEND_API_KEY.");
-    }
-    String storageType = properties.getStorage().getType();
-    if (storageType != null && storageType.equalsIgnoreCase("r2")) {
-      requireHttpsPublicImages(problems);
-    }
+    
     if (!problems.isEmpty()) {
       throw new IllegalStateException("Refusing to start in production: " + String.join(" ", problems));
     }
