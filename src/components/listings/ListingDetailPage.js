@@ -249,7 +249,10 @@ export default function ListingDetailPage({ property, similarProperties = [] }) 
                   Highlights
                 </h2>
                 <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
-                  {property.highlights?.map((item) => (
+                  {(Array.isArray(property.highlights) ? property.highlights : [])
+                    .map((item) => String(item || "").trim())
+                    .filter(Boolean)
+                    .map((item) => (
                     <li
                       key={item}
                       className="flex items-start gap-3 rounded-2xl bg-white/60 border border-[#EDE6DF] px-4 py-3.5 text-sm sm:text-base text-[#2B2118]"
@@ -272,15 +275,31 @@ export default function ListingDetailPage({ property, similarProperties = [] }) 
                   Amenities
                 </h2>
                 <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 list-none p-0 m-0">
-                  {property.amenities?.map((amenity) => (
+                  {(Array.isArray(property.amenities) ? property.amenities : []).map(
+                    (amenity, index) => {
+                      const key =
+                        typeof amenity === "string"
+                          ? amenity
+                          : amenity?.key || `amenity-${index}`;
+                      const label =
+                        typeof amenity === "string"
+                          ? amenity
+                          : amenity?.label || amenity?.key || "Amenity";
+                      return (
                     <li
-                      key={amenity.key}
+                      key={key}
                       className="flex items-center gap-3 rounded-2xl bg-[#FAF8F5] border border-[#EDE6DF] px-4 py-4 text-sm text-[#2B2118]"
                     >
-                      <AmenityIcon amenityKey={amenity.key} />
-                      {amenity.label}
+                      <AmenityIcon
+                        amenityKey={
+                          typeof amenity === "string" ? undefined : amenity?.key
+                        }
+                      />
+                      {label}
                     </li>
-                  ))}
+                      );
+                    }
+                  )}
                 </ul>
               </section>
 

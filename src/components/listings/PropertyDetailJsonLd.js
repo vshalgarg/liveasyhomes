@@ -3,17 +3,23 @@ import { siteConfig } from "@/lib/site";
 import { richTextToPlain } from "@/lib/richText";
 
 export default function PropertyDetailJsonLd({ property }) {
-  const images = property.images?.length
-    ? property.images
+  if (!property?.id) return null;
+
+  const images = Array.isArray(property.images)
+    ? property.images.filter(Boolean)
     : property.image
       ? [property.image]
       : [];
 
-  const description = richTextToPlain(property.description) || property.description;
+  const description =
+    richTextToPlain(property.description) ||
+    (typeof property.description === "string" ? property.description : "");
   const priceAmount = String(property.priceAmount ?? property.price ?? "").replace(
     /[^\d]/g,
     ""
   );
+
+  const amenities = Array.isArray(property.amenities) ? property.amenities : [];
 
   return (
     <JsonLd
@@ -48,9 +54,9 @@ export default function PropertyDetailJsonLd({ property }) {
               unitCode: "FTK",
             }
           : undefined,
-        amenityFeature: (property.amenities || []).map((a) => ({
+        amenityFeature: amenities.map((a) => ({
           "@type": "LocationFeatureSpecification",
-          name: typeof a === "string" ? a : a.label || a.key,
+          name: typeof a === "string" ? a : a?.label || a?.key || "Amenity",
           value: true,
         })),
         offers: {
