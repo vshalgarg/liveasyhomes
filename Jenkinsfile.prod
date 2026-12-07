@@ -27,13 +27,13 @@ pipeline {
                 withCredentials([
 		  file(credentialsId: 'LIVEASYHOMES_FIREBASE_CREDENTIAL_PATH', variable: 'FIREBASE_CRED_FILE')
 		]) {
-		   sh '''
+		  sh '''
                 set -e  # Stop on any error
 
                 # Create absolute path for firebase.json
                 WORK_DIR="$(pwd)"
                 TARGET_JSON="$WORK_DIR/liveasyhomes_firebase.json"
-
+				rm -rf "$TARGET_JSON"
                 echo "Copying Firebase credentials to: $TARGET_JSON"
                 cp "$FIREBASE_CRED_FILE" "$TARGET_JSON"
                 ls -l "$TARGET_JSON"
