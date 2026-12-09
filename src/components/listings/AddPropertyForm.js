@@ -45,6 +45,7 @@ const initialState = {
   termsAndConditions: "",
   amenities: ["wifi", "power", "security", "parking", "ac", "housekeeping"],
   isActive: true,
+  soldOut: false,
 };
 
 const FLOOR_PLANS = ["1RK", "1 BHK", "2 BHK", "3 BHK", "4 BHK", "5 BHK"];
@@ -860,6 +861,28 @@ export default function AddPropertyForm({
                   Listing is active
                   <span className="block text-xs text-gray-500 font-normal mt-0.5">
                     Turn off to save as inactive. Defaults to active when on.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div className="md:col-span-2">
+              <label
+                htmlFor="prop-sold-out"
+                className="flex items-center gap-3 rounded-xl border border-[#E0D6CC] bg-[#FAF8F5] px-4 py-3 cursor-pointer"
+              >
+                <input
+                  id="prop-sold-out"
+                  name="soldOut"
+                  type="checkbox"
+                  checked={values.soldOut}
+                  onChange={handleChange}
+                  className="h-4 w-4 accent-[#8A6A55]"
+                />
+                <span className="text-sm text-[#2B2118]">
+                  Sold Out
+                  <span className="block text-xs text-gray-500 font-normal mt-0.5">
+                    Turn on when this home is sold out. Leave off while it is available.
                   </span>
                 </span>
               </label>

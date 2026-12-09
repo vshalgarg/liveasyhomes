@@ -240,5 +240,6 @@ export function buildPropertyPayload(values) {
         : AMENITY_OPTIONS.slice(0, 6).map((option) => option.key),
     status: "PUBLISHED",
     isActive: values.isActive !== false,
+    soldOut: values.soldOut === true,
   };
 }

@@ -100,5 +100,6 @@ export function normalizeProperty(property) {
     images,
     image: property.image || images[0] || null,
     isActive: property.isActive ?? property.active ?? true,
+    soldOut: property.soldOut === true,
   };
 }

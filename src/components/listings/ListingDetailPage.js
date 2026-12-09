@@ -118,11 +118,12 @@ function BookingCard({ property, onVisitClick, className = "" }) {
 
       <button
         type="button"
+        disabled={property.soldOut}
         onClick={onVisitClick}
-        className="mt-6 w-full min-h-[52px] rounded-full bg-[#8B7361] hover:bg-[#7a6656] active:scale-[0.98] text-[#F9F7F4] font-medium text-base transition-all duration-300"
+        className="mt-6 w-full min-h-[52px] rounded-full bg-[#8B7361] hover:bg-[#7a6656] active:scale-[0.98] text-[#F9F7F4] font-medium text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#8B7361] disabled:active:scale-100"
         aria-haspopup="dialog"
       >
-        Visit for Free
+        {property.soldOut ? "Sold Out" : "Visit for Free"}
       </button>
 
       <p className="mt-4 text-center text-xs text-gray-500 leading-relaxed">
@@ -202,6 +203,11 @@ export default function ListingDetailPage({ property, similarProperties = [] }) 
                     className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ${tagClass}`}
                   >
                     {property.tag}
+                  </span>
+                )}
+                {property.soldOut && (
+                  <span className="rounded-full bg-[#8B3A3A] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                    Sold out
                   </span>
                 )}
                 <span className="text-sm text-gray-500">{property.propertyType}</span>
@@ -422,18 +428,19 @@ export default function ListingDetailPage({ property, similarProperties = [] }) 
           </div>
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
-            className="shrink-0 min-h-[48px] px-6 rounded-full bg-[#8B7361] hover:bg-[#7a6656] text-[#F9F7F4] font-medium text-sm sm:text-base transition"
+            disabled={property.soldOut}
+            onClick={() => !property.soldOut && setModalOpen(true)}
+            className="shrink-0 min-h-[48px] px-6 rounded-full bg-[#8B7361] hover:bg-[#7a6656] text-[#F9F7F4] font-medium text-sm sm:text-base transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#8B7361]"
             aria-haspopup="dialog"
           >
-            Visit for Free
+            {property.soldOut ? "Sold Out" : "Visit for Free"}
           </button>
         </div>
       </div>
 
       <VisitBookingModal
         property={property}
-        isOpen={modalOpen}
+        isOpen={modalOpen && !property.soldOut}
         onClose={() => setModalOpen(false)}
       />
     </>

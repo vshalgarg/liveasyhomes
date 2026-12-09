@@ -44,6 +44,11 @@ export default function ListingPropertyCard({ property, priority = false }) {
               {property.tag}
             </span>
           )}
+          {property.soldOut && (
+            <span className="absolute top-3 right-3 z-10 rounded-full bg-[#8B3A3A] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+              Sold out
+            </span>
+          )}
         </Link>
 
         <div className="flex flex-col flex-1 p-5 sm:p-6">
@@ -73,19 +78,24 @@ export default function ListingPropertyCard({ property, priority = false }) {
 
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
-            className="mt-5 w-full min-h-[48px] rounded-full bg-[#8B7361] hover:bg-[#7a6656] active:scale-[0.98] text-[#F9F7F4] font-medium text-sm sm:text-base transition-all duration-300"
+            disabled={property.soldOut}
+            onClick={() => !property.soldOut && setModalOpen(true)}
+            className="mt-5 w-full min-h-[48px] rounded-full bg-[#8B7361] hover:bg-[#7a6656] active:scale-[0.98] text-[#F9F7F4] font-medium text-sm sm:text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#8B7361] disabled:active:scale-100"
             aria-haspopup="dialog"
-            aria-label={`Book a free visit for ${property.title}`}
+            aria-label={
+              property.soldOut
+                ? `${property.title} is sold out`
+                : `Book a free visit for ${property.title}`
+            }
           >
-            Visit for Free
+            {property.soldOut ? "Sold Out" : "Visit for Free"}
           </button>
         </div>
       </article>
 
       <VisitBookingModal
         property={property}
-        isOpen={modalOpen}
+        isOpen={modalOpen && !property.soldOut}
         onClose={() => setModalOpen(false)}
       />
     </>
