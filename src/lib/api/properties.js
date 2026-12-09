@@ -10,8 +10,10 @@ function toQuery(params = {}) {
   return qs ? `?${qs}` : "";
 }
 
-export async function listProperties(params = {}) {
-  const data = await apiFetch(`/api/properties${toQuery(params)}`);
+export async function listProperties(params = {}, options = {}) {
+  const data = await apiFetch(`/api/properties${toQuery(params)}`, {
+    auth: Boolean(options.auth),
+  });
   const content = Array.isArray(data)
     ? data
     : Array.isArray(data?.content)
@@ -24,9 +26,31 @@ export async function listProperties(params = {}) {
   };
 }
 
-export async function getProperty(id) {
-  const data = await apiFetch(`/api/properties/${encodeURIComponent(id)}`);
+export async function getProperty(id, options = {}) {
+  const data = await apiFetch(`/api/properties/${encodeURIComponent(id)}`, {
+    auth: Boolean(options.auth),
+  });
   return normalizeProperty(data);
+}
+
+/** Admin sees every listing, including inactive ones. */
+export async function listAdminProperties() {
+  const size = 50;
+  const content = [];
+  let page = 0;
+  let totalPages = 1;
+
+  while (page < totalPages && page < 20) {
+    const data = await listProperties(
+      { mine: true, page, size },
+      { auth: true }
+    );
+    content.push(...(data.content || []));
+    totalPages = Number(data.totalPages) || 1;
+    page += 1;
+  }
+
+  return content;
 }
 
 export function createProperty(payload) {

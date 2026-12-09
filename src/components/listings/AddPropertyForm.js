@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, ImagePlus, Loader2, Plus, X } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ApiError } from "@/lib/api/client";
-import { createProperty, uploadPropertyPhotos } from "@/lib/api/properties";
+import {
+  createProperty,
+  updateProperty,
+  uploadPropertyPhotos,
+} from "@/lib/api/properties";
 import {
   AMENITY_OPTIONS,
   MAX_PROPERTY_PHOTOS,
@@ -156,10 +161,15 @@ const FURNISHED_OPTIONS = [
 export default function AddPropertyForm({
   requireAuth = true,
   requireAdmin = false,
+  mode = "create",
+  propertyId = null,
+  initialValues = null,
 }) {
+  const router = useRouter();
+  const editing = mode === "edit" && Boolean(propertyId);
   const fileInputRef = useRef(null);
   const { isAuthenticated, isAdmin, openAuth, ready, logout } = useAuth();
-  const [values, setValues] = useState(initialState);
+  const [values, setValues] = useState(initialValues || initialState);
   const [photoFiles, setPhotoFiles] = useState([]);
   const [status, setStatus] = useState("idle");
   const [uploading, setUploading] = useState(false);
@@ -311,9 +321,13 @@ export default function AddPropertyForm({
     } else if (richTextToPlain(values.description).length > 5000) {
       next.description = "Description is too long (max 5000 characters).";
     }
-    if (!values.availableFrom) {
+    if (!values.availableFrom && !editing) {
       next.availableFrom = "Please select an available-from date.";
-    } else if (values.availableFrom < todayIsoDate()) {
+    } else if (
+      values.availableFrom &&
+      !editing &&
+      values.availableFrom < todayIsoDate()
+    ) {
       next.availableFrom = "Available from must be today or a future date.";
     }
     if (
@@ -323,7 +337,7 @@ export default function AddPropertyForm({
     ) {
       next.onboardingCharge = "Please enter a valid onboarding charge.";
     }
-    if (photoFiles.length === 0) {
+    if (!editing && photoFiles.length === 0) {
       next.images = "Please upload at least one photo from your gallery.";
     }
     const longHighlight = String(values.highlights || "")
@@ -431,20 +445,33 @@ export default function AddPropertyForm({
     }
 
     setStatus("submitting");
-    let propertyId = createdId;
+    let savedId = createdId;
     let listingCreated = Boolean(createdId);
 
     try {
-      if (!propertyId) {
+      if (editing) {
+        await updateProperty(propertyId, buildPropertyPayload(values));
+        if (photoFiles.length > 0) {
+          setUploading(true);
+          await uploadPropertyPhotos(
+            propertyId,
+            photoFiles.map((item) => item.file)
+          );
+        }
+        router.push("/admin/properties");
+        return;
+      }
+
+      if (!savedId) {
         const created = await createProperty(buildPropertyPayload(values));
-        propertyId = created.id;
+        savedId = created.id;
         listingCreated = true;
-        setCreatedId(propertyId);
+        setCreatedId(savedId);
       }
 
       setUploading(true);
       await uploadPropertyPhotos(
-        propertyId,
+        savedId,
         photoFiles.map((item) => item.file)
       );
 
@@ -455,14 +482,14 @@ export default function AddPropertyForm({
       setStatus("idle");
       const message = mapApiError(error);
 
-      if (listingCreated && propertyId) {
-        setCreatedId(propertyId);
+      if (listingCreated && savedId) {
+        setCreatedId(savedId);
         setErrors((prev) => ({
           ...prev,
           images: prev.images || message,
         }));
         setFormError(
-          `Listing was saved as “${propertyId}”, but photos failed to upload. Fix the photos and submit again — a second listing will not be created.`
+          `Listing was saved as “${savedId}”, but photos failed to upload. Fix the photos and submit again — a second listing will not be created.`
         );
       } else {
         setFormError(message);
@@ -478,17 +505,18 @@ export default function AddPropertyForm({
       aria-labelledby="add-property-heading"
     >
       <span className="uppercase text-xs tracking-[0.25em] text-[#B08B6D] font-semibold">
-        List a Home
+        {editing ? "Update a home" : "List a Home"}
       </span>
       <h1
         id="add-property-heading"
         className="mt-3 text-2xl sm:text-3xl font-serif text-[#2B2118] leading-snug"
       >
-        Add a property
+        {editing ? "Edit property" : "Add a property"}
       </h1>
       <p className="mt-3 text-gray-600 leading-relaxed max-w-2xl">
-        Fill in the details below. Listings are saved to the LiveEasy API and
-        appear under New arrivals for all visitors.
+        {editing
+          ? "Update the listing details. Existing photos stay in place unless you add new ones."
+          : "Fill in the details below. Listings are saved to the LiveEasy API and appear under New arrivals for all visitors."}
       </p>
 
       {successOpen && (
@@ -1150,7 +1178,7 @@ export default function AddPropertyForm({
           ) : (
             <>
               <Plus className="h-5 w-5" aria-hidden="true" />
-              {createdId ? "Retry photo upload" : "Add property"}
+              {createdId ? "Retry photo upload" : editing ? "Save changes" : "Add property"}
             </>
           )}
         </button>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const navLinks = [
   { href: "/home", label: "Home" },
@@ -23,6 +24,8 @@ function linkClass(isActive) {
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { isAdmin } = useAuth();
+  const adminActive = pathname.startsWith("/admin");
 
   const isActive = (path) => {
     if (path === "/home") return pathname === "/home" || pathname === "/";
@@ -71,6 +74,15 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
+          {isAdmin && (
+            <Link
+              href="/admin/properties"
+              className={linkClass(adminActive)}
+              aria-current={adminActive ? "page" : undefined}
+            >
+              Admin
+            </Link>
+          )}
         </nav>
 
         <Link
@@ -109,6 +121,16 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
+          {isAdmin && (
+            <Link
+              href="/admin/properties"
+              onClick={handleClose}
+              className={linkClass(adminActive)}
+              aria-current={adminActive ? "page" : undefined}
+            >
+              Admin
+            </Link>
+          )}
           <Link
             href="/listings"
             onClick={handleClose}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Footer from "@/components/Footer";
 import AdminAddPropertyGate from "@/components/admin/AdminAddPropertyGate";
 
@@ -32,6 +33,12 @@ export default function AdminAddPropertyPage() {
               Private listing tools for LiveEasy admins. Visitors use the public
               Properties page and Visit for Free to request a viewing.
             </p>
+            <Link
+              href="/admin/properties"
+              className="mt-4 inline-flex text-sm font-medium text-[#8A6A55] hover:text-[#2B2118]"
+            >
+              Back to listings
+            </Link>
           </div>
         </section>
 

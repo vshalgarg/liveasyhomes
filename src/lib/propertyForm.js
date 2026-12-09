@@ -210,12 +210,12 @@ export function buildPropertyPayload(values) {
     beds: Number(values.beds) || 1,
     baths: Number(values.baths) || 1,
     area: Number(values.area) || 0,
-    tag: "New",
-    section: "new",
+    tag: values.tag || "New",
+    section: values.section || "new",
     propertyType: values.propertyType || "Gated Apartment",
     floorPlan: values.floorPlan || "1 BHK",
     furnished: values.furnished || "Fully furnished",
-    availableFrom: values.availableFrom || "",
+    availableFrom: values.availableFrom || values.originalAvailableFrom || "",
     onboardingCharge:
       Number(String(values.onboardingCharge).replace(/[^\d]/g, "")) || 0,
     deposit: values.deposit || "2 months rent",
@@ -238,8 +238,56 @@ export function buildPropertyPayload(values) {
       selectedAmenityKeys.length > 0
         ? selectedAmenityKeys
         : AMENITY_OPTIONS.slice(0, 6).map((option) => option.key),
-    status: "PUBLISHED",
+    status: values.status || "PUBLISHED",
     isActive: values.isActive !== false,
     soldOut: values.soldOut === true,
   };
+}
+
+/** Map an API listing into the add/edit form. */
+export function propertyToFormValues(property) {
+  const items = (list) => (Array.isArray(list) && list.length > 0 ? list : [""]);
+  const amenityKeys = (property.amenities || [])
+    .map((amenity) => (typeof amenity === "string" ? amenity : amenity?.key))
+    .filter(Boolean);
+  const availableFrom = String(property.availableFrom || "");
+
+  return {
+    title: property.title || "",
+    location: property.location || "",
+    lat: property.lat ?? "",
+    lng: property.lng ?? "",
+    price: String(property.priceAmount ?? property.price ?? ""),
+    beds: String(property.beds ?? "1"),
+    baths: String(property.baths ?? "1"),
+    area: String(property.area ?? ""),
+    propertyType: property.propertyType || "Gated Apartment",
+    floorPlan: property.floorPlan || "1 BHK",
+    furnished: property.furnished || "Fully furnished",
+    availableFrom: /^\d{4}-\d{2}-\d{2}$/.test(availableFrom) ? availableFrom : "",
+    originalAvailableFrom: availableFrom,
+    onboardingCharge: String(property.onboardingCharge ?? 0),
+    deposit: property.deposit || "2 months rent",
+    maintenance: property.maintenance || "Included in rent",
+    description: property.description || "",
+    highlights: (property.highlights || []).join("\n"),
+    rentExcludes: items(property.rentExcludes),
+    liveasyManages: items(property.liveasyManages),
+    ownerResponsibilities: items(property.ownerResponsibilities),
+    termsAndConditions: property.termsAndConditions || "",
+    amenities: amenityKeys,
+    isActive: property.isActive !== false,
+    soldOut: property.soldOut === true,
+    tag: property.tag || "New",
+    section: property.section || "new",
+    status: property.status || "PUBLISHED",
+  };
+}
+
+/** Full update body, used when toggling active without opening the form. */
+export function buildListingUpdatePayload(property, overrides = {}) {
+  return buildPropertyPayload(
+    { ...propertyToFormValues(property), ...overrides },
+    {}
+  );
 }
