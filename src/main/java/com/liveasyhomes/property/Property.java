@@ -160,6 +160,11 @@ public class Property {
   @ColumnDefault("true")
   private boolean isActive = true;
 
+  /** True when the home is no longer available. */
+  @Column(name = "sold_out", nullable = false)
+  @ColumnDefault("false")
+  private boolean soldOut = false;
+
   @Column(nullable = false)
   private Instant createdAt;
 

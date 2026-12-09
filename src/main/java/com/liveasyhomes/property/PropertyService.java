@@ -159,6 +159,12 @@ public class PropertyService {
       property.setActive(true);
     }
 
+    if (request.soldOut() != null) {
+      property.setSoldOut(request.soldOut());
+    } else if (creating) {
+      property.setSoldOut(false);
+    }
+
     if (request.lat() != null && request.lng() != null) {
       if (request.lat() < -90 || request.lat() > 90 || request.lng() < -180 || request.lng() > 180) {
         throw new ApiException(400, "Latitude or longitude is out of range.");

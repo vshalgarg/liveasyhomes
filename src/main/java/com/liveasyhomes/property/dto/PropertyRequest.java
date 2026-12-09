@@ -75,6 +75,7 @@ public record PropertyRequest(
     @JsonDeserialize(using = AmenityListDeserializer.class)
     List<AmenityInput> amenities,
     PropertyStatus status,
-    Boolean isActive
+    Boolean isActive,
+    Boolean soldOut
 ) {
 }

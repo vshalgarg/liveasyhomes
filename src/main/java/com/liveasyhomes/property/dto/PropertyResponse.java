@@ -39,6 +39,7 @@ public record PropertyResponse(
     List<AmenityResponse> amenities,
     PropertyStatus status,
     boolean isActive,
+    boolean soldOut,
     boolean isUserAdded,
     List<PhotoResponse> photos,
     Instant createdAt,

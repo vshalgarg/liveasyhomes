@@ -40,7 +40,7 @@ class PropertyApiTest {
   void landlordCreatesAListingTheFrontendCanRead() throws Exception {
     String token = register("Asha Rao", "asha@example.com", "LANDLORD");
 
-    MvcResult created = mvc.perform(post("/api/properties")
+    MvcResult created = mvc.perform(post("/liveasyhomes/api/properties")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
@@ -72,6 +72,7 @@ class PropertyApiTest {
         .andExpect(jsonPath("$.tag").value("New"))
         .andExpect(jsonPath("$.isUserAdded").value(true))
         .andExpect(jsonPath("$.isActive").value(true))
+        .andExpect(jsonPath("$.soldOut").value(false))
         .andExpect(jsonPath("$.status").value("PUBLISHED"))
         .andExpect(jsonPath("$.highlights[0]").value("Corner unit"))
         .andExpect(jsonPath("$.rentExcludes[0]").value("Electricity"))
@@ -85,18 +86,18 @@ class PropertyApiTest {
 
     String id = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
 
-    mvc.perform(get("/api/properties").param("q", "Maple Heights Test").param("minPrice", "40000").param("maxPrice", "50000"))
+    mvc.perform(get("/liveasyhomes/api/properties").param("q", "Maple Heights Test").param("minPrice", "40000").param("maxPrice", "50000"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.content[0].id").value(id))
         .andExpect(jsonPath("$.totalElements").value(1));
 
-    mvc.perform(get("/api/properties/" + id))
+    mvc.perform(get("/liveasyhomes/api/properties/" + id))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.beds").value(2))
         .andExpect(jsonPath("$.images").isArray());
 
     MockMultipartFile photo = new MockMultipartFile("files", "room.png", "image/png", PNG);
-    mvc.perform(multipart("/api/properties/" + id + "/photos").file(photo).header("Authorization", "Bearer " + token))
+    mvc.perform(multipart("/liveasyhomes/api/properties/" + id + "/photos").file(photo).header("Authorization", "Bearer " + token))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.images.length()").value(1))
         .andExpect(jsonPath("$.photos[0].url").exists());
@@ -105,7 +106,7 @@ class PropertyApiTest {
   @Test
   void tenantCannotCreateAListing() throws Exception {
     String token = register("Neel Iyer", "neel@example.com", "TENANT");
-    mvc.perform(post("/api/properties")
+    mvc.perform(post("/liveasyhomes/api/properties")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
@@ -127,7 +128,7 @@ class PropertyApiTest {
   @Test
   void contactAndVisitOtpMatchTheCurrentPayloads() throws Exception {
     String token = register("Landlord Two", "landlord2@example.com", "LANDLORD");
-    MvcResult created = mvc.perform(post("/api/properties")
+    MvcResult created = mvc.perform(post("/liveasyhomes/api/properties")
             .header("Authorization", "Bearer " + token)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
@@ -147,7 +148,7 @@ class PropertyApiTest {
         .andReturn();
     String propertyId = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
 
-    mvc.perform(post("/api/contact")
+    mvc.perform(post("/liveasyhomes/api/contact")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 {"name":"Riya","email":"riya@example.com","phone":"9876543210","message":"Hello"}
@@ -155,7 +156,7 @@ class PropertyApiTest {
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.success").value(true));
 
-    MvcResult otp = mvc.perform(post("/api/visits/otp/send")
+    MvcResult otp = mvc.perform(post("/liveasyhomes/api/visits/otp/send")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 {"name":"Riya Shah","email":"riya@example.com","phone":"+91 9876543210","propertyId":"%s","propertyTitle":"Visit House"}
@@ -166,7 +167,7 @@ class PropertyApiTest {
         .andReturn();
     String demoOtp = JsonPath.read(otp.getResponse().getContentAsString(), "$.demoOtp");
 
-    mvc.perform(post("/api/visits/otp/verify")
+    mvc.perform(post("/liveasyhomes/api/visits/otp/verify")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 {"phone":"9876543210","otp":"%s"}
@@ -178,7 +179,7 @@ class PropertyApiTest {
   }
 
   private String register(String name, String email, String role) throws Exception {
-    MvcResult result = mvc.perform(post("/api/auth/register")
+    MvcResult result = mvc.perform(post("/liveasyhomes/api/auth/register")
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 {"name":"%s","email":"%s","password":"password123","role":"TENANT"}

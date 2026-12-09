@@ -55,6 +55,7 @@ public class PropertyMapper {
         amenities,
         property.getStatus(),
         property.isActive(),
+        property.isSoldOut(),
         property.getOwner() != null,
         photos,
         property.getCreatedAt(),
